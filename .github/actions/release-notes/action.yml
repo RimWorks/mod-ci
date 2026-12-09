@@ -1,0 +1,50 @@
+name: release notes
+description: Read the notes of a release, plus the notes of each release before it that one publish job never finished.
+
+inputs:
+  tag:
+    description: Tag of the release being published
+    required: true
+  channel:
+    description: Publish job the notes are for, `steam` or `discord`
+    required: true
+  carry:
+    description: Set to `false` to read the notes of the tag alone
+    default: 'true'
+  max-bytes:
+    description: Byte budget for the joined notes. An earlier release past it is listed by tag
+    default: ''
+  github-token:
+    description: Token used to read the releases and the run history. The run history needs the `actions` read permission
+    default: ${{ github.token }}
+
+outputs:
+  notes:
+    description: The joined notes. Empty when the tag has no GitHub release
+    value: ${{ steps.read.outputs.notes }}
+
+runs:
+  using: composite
+  steps:
+    - name: Read the release notes
+      id: read
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        TAG: ${{ inputs.tag }}
+        CHANNEL: ${{ inputs.channel }}
+        CARRY: ${{ inputs.carry }}
+        MAX_BYTES: ${{ inputs.max-bytes }}
+      run: |
+        notes="$(node "${{ github.action_path }}/../../../bin/release-notes.mjs" \
+          --tag "$TAG" --channel "$CHANNEL" --carry "$CARRY" --max-bytes "$MAX_BYTES" || true)"
+        if [ -z "$notes" ]; then
+          echo "No GitHub release notes on $TAG."
+        fi
+
+        delimiter="notes_$(openssl rand -hex 16)"
+        {
+          echo "notes<<$delimiter"
+          printf '%s\n' "$notes"
+          echo "$delimiter"
+        } >> "$GITHUB_OUTPUT"

@@ -187,6 +187,39 @@ Roshar together. Pass `workshop-id` as `Core=123, Scadrial=456` to label each li
 as a list when a release covers several notification roles. `allowed_mentions` lists only those
 roles, so a changelog that says `@everyone` cannot ping the server.
 
+## `release-notes`
+
+Reads the notes of a release for one publish job. It adds the notes of each earlier release that
+job never published, so a failed Workshop upload does not lose its changelog. The `publish`
+workflow runs it in both of its jobs.
+
+```yaml
+      - uses: RimWorks/mod-ci/.github/actions/release-notes@v5
+        id: notes
+        with:
+          tag: v1.9.1
+          channel: steam
+          max-bytes: '8000'
+
+      - run: npx publish-steam
+        env:
+          RELEASE_NOTES: ${{ steps.notes.outputs.notes }}
+```
+
+`channel` is the job to look for in the run history of each earlier tag, `steam` or `discord`. A
+job matches when its name is the channel, or ends in a slash and the channel. GitHub names a job
+inside a called workflow that way, such as `publish / steam`.
+
+The walk goes back from `tag`, newest first. It stops at the first release whose job succeeded,
+at a release with no such job, or after 10 releases. Set `carry` to `false` to read `tag` alone.
+
+`max-bytes` is a budget for the joined notes. An earlier release that does not fit is named in a
+last line, and the notes of `tag` are never cut. The `notes` output is empty when the tag has no
+GitHub release.
+
+The job's token needs `actions: read` for the run history. Without it the action prints a warning
+and reads `tag` alone.
+
 ## `stage-mods`
 
 Stages the mod under test, the mods it depends on, and the `ModsConfig.xml` the game boots with.

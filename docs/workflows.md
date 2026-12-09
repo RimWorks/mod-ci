@@ -21,7 +21,7 @@ these has to grant the scopes at each hop.
 | `pickle-suite` | `contents: read`, `packages: write`, `actions: read` |
 | `package-deps` | `contents: read`, `packages: read` |
 | `prose` | `contents: read` |
-| `publish` | `contents: read`, `id-token: write` |
+| `publish` | `contents: read`, `actions: read` |
 | `sonar` | `contents: read`, `packages: read` |
 | `sonar-scan` | `contents: read` |
 | `test` | `contents: read` |
@@ -425,6 +425,7 @@ run that will not release the same commit twice.
     uses: RimWorks/mod-ci/.github/workflows/publish.yml@v5
     permissions:
       contents: read
+      actions: read
     secrets: inherit
     with:
       version: ${{ needs.release.outputs.version }}
@@ -436,6 +437,21 @@ run that will not release the same commit twice.
 
 The release job sets `SPLIT_PUBLISH=1` so semantic-release skips the side effects these jobs own.
 See [`splitPublish`](modules.md#splitpublish).
+
+**A failed publish carries its notes into the next one.** Say the `steam` job of a release never
+succeeds. The Workshop change note of the next release then holds both sets of notes, the newest
+first. The `discord` job does the same for a release it never announced. Each job reads the run
+history of the earlier tags and stops at the first tag its own job published. It reads 10 tags at
+most.
+
+The change note has a budget of 8000 bytes and the announcement has 3800. An earlier release that
+does not fit is named in a last line, `Also in this update: v1.9.0`. The notes of the new release
+are never cut to fit.
+
+`publish` declares no permissions of its own, so both jobs run with what the calling job grants.
+The run history needs `actions: read`. A caller that grants `contents: read` alone still
+publishes. The job prints a warning, and the notes are those of the new release alone. Set
+`carry-unpublished-notes: false` to turn the carry off.
 
 **`secrets: inherit` only crosses repositories inside one organization.** A repository owned by a
 personal account inherits nothing from this workflow's organization: every secret arrives as an

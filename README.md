@@ -57,15 +57,15 @@ library's, so point it at the mod directory yourself.
 | Page | What's in it |
 | --- | --- |
 | [Modules](docs/modules.md) | Functions the package exports, including `releaseConfig` |
-| [CLI](docs/cli.md) | `build-mod`, `write-stamp`, `workshop-bump`, `package-mod`, `verify-ship-list`, `discord-release` |
+| [CLI](docs/cli.md) | `build-mod`, `write-stamp`, `workshop-bump`, `package-mod`, `publish-steam`, `verify-ship-list`, `discord-release`, `release-notes` |
 | [Reusable workflows](docs/workflows.md) | Workflows a consumer calls with `uses:`, and the token scopes each needs |
 | [Composite actions](docs/actions.md) | Per-step actions, such as `stage-game-refs` and `steam-login` |
 | [Multi-version mods](docs/multi-version.md) | How one commit builds for 1.5 and 1.6, and why there is no reference package |
 
 ## Pinning
 
-Pin workflows and actions to the major tag, `v2`. `semantic-release-github-actions-tags` moves
-`v2` and the minor tag to each new release. A consumer picks up fixes without a bump. It never
+Pin workflows and actions to the major tag, `v5`. `semantic-release-github-actions-tags` moves
+`v5` and the minor tag to each new release. A consumer picks up fixes without a bump. It never
 picks up a breaking change.
 
 Actions inside these workflows are pinned to their major tag too, not to a commit SHA. A SHA never

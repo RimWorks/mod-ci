@@ -2,10 +2,11 @@
 
 Commands the package installs. A `release.config.mjs` and a workflow step both run them through `npx`.
 
-Every command except `discord-release` takes `--root <dir>`, the directory of the mod inside the
-checkout. It defaults to `.`, the current directory. Each command reads `loadFolders.xml`,
+Every command except `discord-release` and `release-notes` takes `--root <dir>`, the directory of
+the mod inside the checkout. It defaults to `.`, the current directory. Each command reads `loadFolders.xml`,
 `release.config.mjs` and the solution under it, and writes the stamp and the zip there too.
 `discord-release` takes no `--root`. It reads only environment variables and the paths they name.
+`release-notes` takes none either. It reads the GitHub API.
 
 ## `package-mod`
 
@@ -121,3 +122,20 @@ DISCORD_WEBHOOK_URL=... MOD_NAME=Pickle WORKSHOP_ID=... npx discord-release
 It reads `RELEASE_TAG`, `RELEASE_URL`, `RELEASE_NOTES`, `DISCORD_ROLE_IDS` and `EMBED_COLOR` from
 the environment too. Set `RELEASE_NOTES_FILE` instead of `RELEASE_NOTES` when the changelog is long
 or has backticks in it. It exits `1` when `DISCORD_WEBHOOK_URL` is missing.
+
+## `release-notes`
+
+Prints the notes of a release, then the notes of each earlier release one publish job never
+finished. The `release-notes` action wraps it for a workflow.
+
+```bash
+GITHUB_REPOSITORY=RimWorks/Pickle GH_TOKEN=... npx release-notes --tag v1.9.1 --channel steam
+```
+
+`--channel` is the publish job to look for in the run history of the earlier tags. `--carry false`
+prints the notes of the tag alone. `--max-bytes <n>` sets a budget for the joined notes, and an
+earlier release that does not fit is named in a last line.
+
+It reads the token from `GH_TOKEN` or `GITHUB_TOKEN`. The run history needs `actions: read`, and
+without it the command prints a warning and the notes of the tag alone. It exits `2` without
+`--tag` and `--channel`.
