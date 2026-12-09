@@ -1,0 +1,34 @@
+name: steam runner check
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label to check, the one a mod passes to publish as steam-runner.
+        type: string
+        default: rimworld
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: steam job tools on ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check the tools the steam job calls
+        run: |
+          node --version
+          unzip -v | head -1
+          openssl version
+
+      - uses: ./.github/actions/steam-login
+        with:
+          steam-config-vdf-b64: ${{ secrets.STEAM_CONFIG_VDF_B64 }}
+          steam-username: ${{ secrets.STEAM_USERNAME }}

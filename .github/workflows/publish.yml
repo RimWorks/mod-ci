@@ -59,6 +59,10 @@ on:
         description: Add the notes of each earlier release the same job never published. Needs the `actions` read permission from the caller.
         type: boolean
         default: true
+      steam-runner:
+        description: Runner label for the steam job. A self-hosted label makes the Steam sign-in come from that machine.
+        type: string
+        default: ubuntu-24.04
     secrets:
       STEAM_USERNAME:
         description: Steam account the Workshop upload logs in as. Required unless both zip inputs are empty.
@@ -77,7 +81,7 @@ jobs:
   steam:
     name: steam
     if: inputs.zip-artifact != '' || inputs.zip-artifact-pattern != ''
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.steam-runner }}
     defaults:
       run:
         working-directory: ${{ inputs.workdir }}

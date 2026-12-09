@@ -454,6 +454,21 @@ The run history needs `actions: read`. A caller that grants `contents: read` alo
 publishes. The job prints a warning, and the notes are those of the new release alone. Set
 `carry-unpublished-notes: false` to turn the carry off.
 
+**The `steam` job can run on your own runner.** The job signs in to Steam with the account
+password to set Workshop tags and descriptions, and Steam Guard asks for approval each time. Set
+`steam-runner` to a self-hosted label, and that sign-in comes from a machine and a network Steam
+already knows. The default is `ubuntu-24.04`.
+
+```yaml
+    with:
+      steam-runner: rimworld
+```
+
+The machine needs Node, `unzip`, `openssl` and the `lib32gcc-s1` package, because SteamCMD is a
+32-bit program. GitHub does not move a job to a hosted runner when yours is down. The `steam` job
+waits in the queue until the runner is back. In this repository, the `steam runner check`
+workflow runs the Steam login and those tools against a label.
+
 **`secrets: inherit` only crosses repositories inside one organization.** A repository owned by a
 personal account inherits nothing from this workflow's organization: every secret arrives as an
 empty string, with no error, and the `steam` job fails on `STEAM_USERNAME is required`. Those
