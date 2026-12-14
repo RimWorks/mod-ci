@@ -180,7 +180,9 @@ here on purpose, with a message telling you to add `@semantic-release/github`.
 The embed links the Workshop page and the release, and its body is the release notes. Notes longer
 than the Discord embed limit are cut on a line break and end with a link to the full changelog.
 Leave `workshop-id` empty for a mod that is not on the Workshop, and leave `role-ids` empty to
-announce without a ping.
+announce without a ping. Set `release-field` to `false` to leave the GitHub release field off the
+embed. The title still links to the release. In the `publish` workflow, this input is
+`discord-release-field`.
 
 Both list inputs take comma separated values, because one Cosmere release covers Core, Scadrial and
 Roshar together. Pass `workshop-id` as `Core=123, Scadrial=456` to label each link, and `role-ids`

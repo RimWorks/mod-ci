@@ -43,6 +43,10 @@ on:
         description: Embed colour as hex without the leading hash.
         type: string
         default: '5865F2'
+      discord-release-field:
+        description: Set to false to leave the GitHub release field off the announcement.
+        type: boolean
+        default: true
       discord-attachment:
         description: Glob matching one zip in the release artifact to attach to the announcement.
         type: string
@@ -185,5 +189,6 @@ jobs:
           role-ids: ${{ vars.DISCORD_ROLE_IDS }}
           workshop-id: ${{ inputs.discord-workshop-id }}
           embed-color: ${{ inputs.discord-embed-color }}
+          release-field: ${{ inputs.discord-release-field }}
           previous-tag: ${{ inputs.previous-tag }}
           release-tag: ${{ inputs.tag }}

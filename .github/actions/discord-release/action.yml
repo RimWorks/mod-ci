@@ -32,6 +32,9 @@ inputs:
   release-notes:
     description: Overrides the changelog body instead of reading it
     default: ${{ github.event.release.body }}
+  release-field:
+    description: Set to false to leave the GitHub release field off the embed
+    default: 'true'
   attachment:
     description: File to attach to the message. Skipped when it is missing or over Discord's upload limit
     default: ''
@@ -96,4 +99,5 @@ runs:
         RELEASE_URL: ${{ steps.find.outputs.url }}
         RELEASE_NOTES_FILE: /tmp/discord-release-notes.md
         RELEASE_ATTACHMENT: ${{ inputs.attachment }}
+        RELEASE_FIELD: ${{ inputs.release-field }}
       run: node "${{ github.action_path }}/../../../bin/discord-release.mjs"

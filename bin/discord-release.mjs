@@ -20,6 +20,7 @@ const payload = buildReleasePayload({
     roleIds: process.env.DISCORD_ROLE_IDS ?? '',
     notes: notesFile ? readFileSync(notesFile, 'utf8') : (process.env.RELEASE_NOTES ?? ''),
     color: process.env.EMBED_COLOR ? Number.parseInt(process.env.EMBED_COLOR, 16) : undefined,
+    releaseField: process.env.RELEASE_FIELD !== 'false',
 });
 
 const files = [];
