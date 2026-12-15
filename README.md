@@ -11,16 +11,16 @@ Used by [RimLogging][rl], [Pickle][pk] and [Quickstarts][qs].
 npm install --save-dev github:RimWorks/mod-ci#v2
 ```
 
-This package is not on npm. Consumers install from a git tag, so a release never has to push a
+This package isn't on npm. Consumers install it from a git tag, so a release never has to push a
 version commit back to a protected branch.
 
-`bumpWorkshop` also needs `semantic-release-steam`. It is an optional peer dependency. Install it
-only in repos that publish to the Steam Workshop.
+`bumpWorkshop` also needs `semantic-release-steam`, but it's an optional peer dependency, so install
+it only in repos that publish to the Steam Workshop.
 
 ## A mod repo's release config
 
-One call declares what the repo contains. [`releaseConfig`](docs/modules.md#releaseconfig) decides
-how the release runs.
+One call declares what the repo contains, and [`releaseConfig`](docs/modules.md#releaseconfig)
+decides how the release runs from there.
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -36,9 +36,9 @@ export default releaseConfig({
 
 ## A mod inside a larger repo
 
-When the mod is not at the checkout root, name its directory twice. Pass `rootDir` to
-`releaseConfig`, so every command it emits runs there. Pass `workdir` to each reusable workflow you
-call, so each step runs there too.
+When the mod isn't at the checkout root, you name its directory twice. Pass `rootDir` to
+`releaseConfig` so every command it emits runs there. Then pass `workdir` to each reusable workflow
+you call, and each step runs there too.
 
 ```js
 export default releaseConfig({
@@ -49,8 +49,8 @@ export default releaseConfig({
 });
 ```
 
-Both options default to `.`, the checkout root. The `loadFolders.xml` read is your line, not the
-library's, so point it at the mod directory yourself.
+Both options default to `.`, the checkout root. The `loadFolders.xml` read is your line and not
+the library's, so point it at the mod directory yourself.
 
 ## Documentation
 
@@ -65,12 +65,12 @@ library's, so point it at the mod directory yourself.
 ## Pinning
 
 Pin workflows and actions to the major tag, `v5`. `semantic-release-github-actions-tags` moves
-`v5` and the minor tag to each new release. A consumer picks up fixes without a bump. It never
+`v5` and the minor tag to each new release, so a consumer picks up fixes without a bump but never
 picks up a breaking change.
 
 Actions inside these workflows are pinned to their major tag too, not to a commit SHA. A SHA never
-picks up a security fix on its own, and every consumer then waits on a release here. Because of
-that, `codeql` excludes the `actions/unpinned-tag` query. Without the exclusion it reports every
+picks up a security fix on its own, and every consumer then waits on a release here. That's why
+`codeql` excludes the `actions/unpinned-tag` query, since without the exclusion it reports every
 workflow in every consumer.
 
 ## Development
