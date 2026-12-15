@@ -8,7 +8,7 @@ Used by [RimLogging][rl], [Pickle][pk] and [Quickstarts][qs].
 ## Install
 
 ```bash
-npm install --save-dev github:RimWorks/mod-ci#v2
+npm install --save-dev github:RimWorks/mod-ci#v5
 ```
 
 This package isn't on npm. Consumers install it from a git tag, so a release never has to push a
