@@ -436,6 +436,13 @@ run that will not release the same commit twice.
       previous-tag: ${{ needs.release.outputs.previous-tag }}
 ```
 
+The announcement pings the roles in the `DISCORD_ROLE_IDS` repository variable. Set `discord-role-ids` to ping other roles, for example a different role for each branch:
+
+```yaml
+    with:
+      discord-role-ids: ${{ github.ref_name == 'main' && '111' || '222' }}
+```
+
 The release job sets `SPLIT_PUBLISH=1` so semantic-release skips the side effects these jobs own.
 See [`splitPublish`](modules.md#splitpublish).
 

@@ -39,6 +39,10 @@ on:
         description: Workshop id, or `Label=id` pairs when one release ships several mods.
         type: string
         default: ''
+      discord-role-ids:
+        description: Comma separated Discord roles to ping. Empty falls back to the `DISCORD_ROLE_IDS` repo variable.
+        type: string
+        default: ''
       discord-embed-color:
         description: Embed colour as hex without the leading hash.
         type: string
@@ -186,7 +190,7 @@ jobs:
           attachment: ${{ steps.attachment.outputs.path }}
           webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           mod-name: ${{ inputs.discord-mod-name }}
-          role-ids: ${{ vars.DISCORD_ROLE_IDS }}
+          role-ids: ${{ inputs.discord-role-ids != '' && inputs.discord-role-ids || vars.DISCORD_ROLE_IDS }}
           workshop-id: ${{ inputs.discord-workshop-id }}
           embed-color: ${{ inputs.discord-embed-color }}
           release-field: ${{ inputs.discord-release-field }}
