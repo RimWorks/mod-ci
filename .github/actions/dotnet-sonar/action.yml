@@ -12,8 +12,11 @@ inputs:
     description: SonarCloud token
     required: true
   organization:
-    description: SonarCloud organization
+    description: SonarCloud organization, only sent when host-url is SonarCloud
     default: rimworks
+  host-url:
+    description: Sonar server to report to, for example a self-hosted SonarQube url
+    default: https://sonarcloud.io
   dotnet-version:
     description: SDK to install
     default: 10.0.x
@@ -81,6 +84,7 @@ runs:
         SONAR_TOKEN: ${{ inputs.sonar-token }}
         PROJECT_KEY: ${{ inputs.project-key }}
         ORGANIZATION: ${{ inputs.organization }}
+        HOST_URL: ${{ inputs.host-url }}
         EXCLUSIONS: ${{ inputs.exclusions }}
         COVERAGE_EXCLUSIONS: ${{ inputs.coverage-exclusions }}
         EXTRA_BEGIN_ARGS: ${{ inputs.extra-begin-args }}
@@ -97,11 +101,13 @@ runs:
         args=(
           begin
           /k:"$PROJECT_KEY"
-          /o:"$ORGANIZATION"
           /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.host.url="https://sonarcloud.io"
+          /d:sonar.host.url="$HOST_URL"
           /d:sonar.cs.opencover.reportsPaths="artifacts/coverage/**/coverage.opencover.xml"
         )
+        if [ "$HOST_URL" = "https://sonarcloud.io" ]; then
+          args+=(/o:"$ORGANIZATION")
+        fi
         if [ -n "$EXCLUSIONS" ]; then
           args+=(/d:sonar.exclusions="$EXCLUSIONS")
         fi

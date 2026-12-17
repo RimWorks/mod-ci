@@ -11,6 +11,10 @@ on:
         description: SonarCloud organization key. Lowercase.
         type: string
         default: rimworks
+      host-url:
+        description: Sonar server to report to, for example a self-hosted SonarQube url. Organization is only sent to SonarCloud.
+        type: string
+        default: https://sonarcloud.io
       exclusions:
         description: Comma separated sonar.exclusions globs.
         type: string
@@ -64,10 +68,11 @@ jobs:
       - uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ inputs.host-url }}
         with:
           args: >-
             -Dsonar.projectKey=${{ inputs.project-key }}
-            -Dsonar.organization=${{ inputs.organization }}
+            ${{ inputs.host-url == 'https://sonarcloud.io' && format('-Dsonar.organization={0}', inputs.organization) || '' }}
             ${{ inputs.exclusions != '' && format('-Dsonar.exclusions={0}', inputs.exclusions) || '' }}
             ${{ inputs.coverage-report != '' && format('-Dsonar.javascript.lcov.reportPaths={0}', inputs.coverage-report) || '' }}
             ${{ github.event_name == 'pull_request_target' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base={2}', github.event.pull_request.number, github.event.pull_request.head.ref, github.event.pull_request.base.ref) || '' }}

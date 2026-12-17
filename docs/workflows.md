@@ -583,6 +583,11 @@ only reference set, and one version is enough for a scan. Call `game-image.yml` 
 one. Put the token in both stores, or the scan authenticates with an empty string:
 `gh secret set SONAR_TOKEN --app dependabot`.
 
+**Self-hosted SonarQube.** Set `host-url` to your server, for example
+`https://sonarqube.example.com`, and put a token from that server in `SONAR_TOKEN`. The
+`organization` input is sent only to SonarCloud. Pull request analysis needs a server that
+supports it, such as Community Build with the community branch plugin.
+
 **Pull requests from forks.** A `pull_request` run from a fork does not get secrets. The
 scan dies on an empty token. Trigger the caller on `pull_request_target` instead. The job then
 runs with the base repo's secrets. Both `sonar` and `sonar-scan` check out the PR head and
@@ -620,6 +625,8 @@ enabled, with `You are running CI analysis while Automatic Analysis is enabled`.
 `sonar.autoscan.enabled` for the project before wiring this up, and only add it where autoscan is
 off. A project with autoscan off and no CI analysis does not report anything at all, which is how
 several of these repos sat twelve days stale with a green badge.
+
+`host-url` works the same as in `sonar`. Set it to report to a self-hosted SonarQube.
 
 ## `test`
 

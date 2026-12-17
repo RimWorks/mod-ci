@@ -33,6 +33,9 @@ The analyzer gate runs `dotnet format analyzers --severity info`. MSTest and CA 
 info severity, which `dotnet build` never prints. Without the gate a human first sees them as a
 SonarCloud issue days later. Pass `analyzer-severity: none` to skip it.
 
+`host-url` defaults to SonarCloud. Set it to a self-hosted SonarQube url to report there. The
+`organization` input is sent only to SonarCloud.
+
 `ignore-rules` stops a rule being reported, one `ruleKey=resourceKey` per line:
 
 ```yaml

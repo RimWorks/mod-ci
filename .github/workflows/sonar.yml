@@ -15,6 +15,10 @@ on:
         description: SonarCloud organization
         type: string
         default: rimworks
+      host-url:
+        description: Sonar server to report to, for example a self-hosted SonarQube url
+        type: string
+        default: https://sonarcloud.io
       runner:
         description: Runner label, windows-latest for repos that need it
         type: string
@@ -152,6 +156,7 @@ jobs:
           project-key: ${{ inputs.project-key }}
           sonar-token: ${{ secrets.SONAR_TOKEN }}
           organization: ${{ inputs.organization }}
+          host-url: ${{ inputs.host-url }}
           dotnet-version: ${{ inputs.dotnet-version }}
           configuration: ${{ inputs.configuration }}
           exclusions: ${{ inputs.exclusions }}
