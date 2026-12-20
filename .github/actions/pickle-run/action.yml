@@ -198,7 +198,11 @@ runs:
         fi
         export SUITE_FILTER
 
-        export DASHBOARD_PORT=$(( 27750 + LEG_INDEX ))
+        for _ in $(seq 1 50); do
+          DASHBOARD_PORT=$(( 27750 + LEG_INDEX + RANDOM % 1000 ))
+          [[ -z "$(ss -ltnH "sport = :$DASHBOARD_PORT")" ]] && break
+        done
+        export DASHBOARD_PORT
 
         runner="${{ github.action_path }}/run-suite.sh"
 
