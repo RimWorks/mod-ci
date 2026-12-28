@@ -496,6 +496,7 @@ pair.
 | --- | --- |
 | `zip-artifact` | `steam`. Empty means the repo has no Workshop item |
 | `zip-artifact-pattern` | `steam`, for a repo that uploads one artifact per mod |
+| `zip-cache-key` | `steam`, for a repo that keeps its zips in the Actions cache |
 | `discord-mod-name` | `discord`. Empty means no announcement |
 
 **A NuGet push cannot run from here.** NuGet trusted publishing matches the OIDC
@@ -541,6 +542,22 @@ built and stamped mod content, and publishes from those. So it needs no game ass
 Every zip has to open into a folder named after the mod, which is what `package-mod` writes and
 what the Steam plugin looks for. A repo that uploads one artifact per mod sets
 `zip-artifact-pattern` instead of `zip-artifact`, and the job merges them into one directory.
+
+**The zips can come from the Actions cache instead of an artifact.** Put every zip in a directory named `zips` at the workspace root. Save that directory with `actions/cache/save`, and set `zip-cache-key` to the same key:
+
+```yaml
+      - uses: actions/cache/save@v6
+        with:
+          path: zips
+          key: release-zips-${{ github.run_id }}
+```
+
+```yaml
+    with:
+      zip-cache-key: release-zips-${{ github.run_id }}
+```
+
+The path has to be `zips`, because a cache entry restores only to the path the caller saved it from. Leave the run attempt out of the key. A re-run of the `steam` job then finds the zips that the first attempt saved. The job fails when no cache entry has the key.
 
 ## `prose`
 

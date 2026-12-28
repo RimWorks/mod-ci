@@ -27,6 +27,10 @@ on:
         description: Glob matching several zip artifacts, for a repo that uploads one per mod.
         type: string
         default: ''
+      zip-cache-key:
+        description: Actions cache key holding the release zips, for a repo that saves its `zips` directory with actions/cache instead of uploading an artifact.
+        type: string
+        default: ''
       release-config:
         description: semantic-release config the Steam plugin options are read from.
         type: string
@@ -88,7 +92,7 @@ on:
 jobs:
   steam:
     name: steam
-    if: inputs.zip-artifact != '' || inputs.zip-artifact-pattern != ''
+    if: inputs.zip-artifact != '' || inputs.zip-artifact-pattern != '' || inputs.zip-cache-key != ''
     runs-on: ${{ inputs.steam-runner }}
     defaults:
       run:
@@ -106,18 +110,28 @@ jobs:
         run: npm ci --ignore-scripts
 
       - uses: actions/download-artifact@v8
+        if: inputs.zip-cache-key == ''
         with:
           name: ${{ inputs.zip-artifact }}
           pattern: ${{ inputs.zip-artifact-pattern }}
           merge-multiple: true
           path: ${{ runner.temp }}/zips
 
+      - uses: actions/cache/restore@v6
+        if: inputs.zip-cache-key != ''
+        with:
+          path: zips
+          key: ${{ inputs.zip-cache-key }}
+          fail-on-cache-miss: true
+
       - name: Unpack the release zips
         id: stage
+        env:
+          ZIPS: ${{ inputs.zip-cache-key != '' && format('{0}/zips', github.workspace) || format('{0}/zips', runner.temp) }}
         run: |
           stage="${{ runner.temp }}/stage"
           mkdir -p "$stage"
-          find "${{ runner.temp }}/zips" -name '*.zip' -exec unzip -q -o {} -d "$stage" \;
+          find "$ZIPS" -name '*.zip' -exec unzip -q -o {} -d "$stage" \;
           echo "dir=$stage" >> "$GITHUB_OUTPUT"
           ls -1 "$stage"
 
@@ -159,20 +173,28 @@ jobs:
           fetch-depth: 0
 
       - uses: actions/download-artifact@v8
-        if: inputs.discord-attachment != ''
+        if: inputs.discord-attachment != '' && inputs.zip-cache-key == ''
         with:
           name: ${{ inputs.zip-artifact }}
           pattern: ${{ inputs.zip-artifact-pattern }}
           merge-multiple: true
           path: ${{ runner.temp }}/announce
 
+      - uses: actions/cache/restore@v6
+        if: inputs.discord-attachment != '' && inputs.zip-cache-key != ''
+        with:
+          path: zips
+          key: ${{ inputs.zip-cache-key }}
+          fail-on-cache-miss: true
+
       - name: Find the zip to attach
         id: attachment
         if: inputs.discord-attachment != ''
         env:
           GLOB: ${{ inputs.discord-attachment }}
+          ZIPS: ${{ inputs.zip-cache-key != '' && format('{0}/zips', github.workspace) || format('{0}/announce', runner.temp) }}
         run: |
-          path="$(find "${{ runner.temp }}/announce" -name "$GLOB" | sort | head -1)"
+          path="$(find "$ZIPS" -name "$GLOB" | sort | head -1)"
           echo "path=$path" >> "$GITHUB_OUTPUT"
 
       - name: Read the release notes for the announcement
